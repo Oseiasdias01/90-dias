@@ -1,0 +1,49 @@
+// prisma/schema.prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                 String        @id @default(cuid())
+  phone              String        @unique
+  nome               String?
+  salary             Decimal       @default(0) @db.Decimal(10, 2)
+  programStartDate   DateTime      @default(now())
+  initialDebtAmount  Decimal       @default(0) @db.Decimal(10, 2)
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+
+  debts              Debt[]
+  transactions       Transaction[]
+}
+
+model Debt {
+  id                     String   @id @default(cuid())
+  userId                 String
+  description            String
+  installmentValue       Decimal  @db.Decimal(10, 2)
+  remainingInstallments  Int      @default(0)
+  isAutoRecurring        Boolean  @default(false) // true = obrigação fixa
+  status                 String   @default("ACTIVE") // ACTIVE | PAID
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id])
+}
+
+model Transaction {
+  id          String   @id @default(cuid())
+  userId      String
+  type        String   // income | expense
+  amount      Decimal  @db.Decimal(10, 2)
+  description String
+  date        DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+}
